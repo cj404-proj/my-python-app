@@ -1,18 +1,23 @@
 pipeline {
   agent any
   stages {
-    stage('Install dependencies') {
+    stage('Set up venv & install dependencies') {
       steps {
         sh '''
-          python3 -m pip install --upgrade pip || true
-          python3 -m pip install -r requirements.txt
+          python3 -m venv venv
+          . venv/bin/activate
+          pip install --upgrade pip
+          pip install -r requirements.txt
         '''
       }
     }
     stage('Run tests') {
       steps {
-        sh 'mkdir -p reports'
-        sh 'python3 -m pytest --junitxml=reports/results.xml -q'
+        sh '''
+          . venv/bin/activate
+          mkdir -p reports
+          pytest --junitxml=reports/results.xml -q
+        '''
       }
     }
   }
